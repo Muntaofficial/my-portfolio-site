@@ -258,7 +258,6 @@
   .is-video:is(.is-vertical, .is-square) .modal-info { grid-area: 1 / 2 / 3 / 3; align-self: end; padding: 36px; }
   .is-video:is(.is-vertical, .is-square) .modal-info-top { flex-direction: column-reverse; gap: 30px; }
   .is-video:is(.is-vertical, .is-square) .modal-nav { margin: 0; }
-  .is-video.is-src-instagram > #modalContent { --w: 420px; }
 }
 @media (max-width: 860px) {
   .modal { padding: 0; align-items: flex-end; }
@@ -268,9 +267,8 @@
   .modal-panel.is-video.is-square .modal-media { height: auto; width: min(100%, calc(100dvh - 300px)); }
   .modal-close, .modal-dialog .modal-close { right: 10px; top: 6px; }
 }
-/* Instagram only offers its own card, so it gets the room it needs */
-.modal-panel.is-video.is-src-instagram .modal-media { aspect-ratio: auto; height: min(74dvh, 760px); width: 100%; background: #fff; }
-.is-src-instagram .modal-media iframe { pointer-events: auto; top: 0; height: 100%; background: #fff; }
+/* Instagram draws a whole card around its video (4:5 area, 54px header). Show only the 9:16 picture inside it. */
+.is-src-instagram .modal-media iframe { pointer-events: auto; inset: auto; top: -54px; left: -21.11%; width: 142.22%; max-width: none; height: calc(100% + 480px); background: #000; }
 
 /* ==========================================================================
    ABOUT — soft blurred backdrop, words in front
