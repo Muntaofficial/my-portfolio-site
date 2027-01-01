@@ -283,7 +283,8 @@
       setTimeout(() => old.remove(), 450);
       box = frame = null;
     };
-    const say = (msg) => { if (frame && frame.contentWindow) frame.contentWindow.postMessage(JSON.stringify(msg), "*"); };
+    // Vimeo's player expects plain objects; YouTube's expects JSON strings.
+    const say = (msg) => { if (frame && frame.contentWindow) frame.contentWindow.postMessage(msg.method ? msg : JSON.stringify(msg), "*"); };
 
     function start(card) {
       const v = A.videoMap.get(card.dataset.openVideo);

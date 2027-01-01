@@ -112,7 +112,7 @@ window.SITE_DATA = {
       image: "assets/img/portraits/portrait-shoot.webp",
       num: "03",
       title: "Video Production & Motion",
-      tagline: "One of your services — and one of my favourite ways to make an idea land.",
+      tagline: "Where I started — and still one of my favourite ways to make an idea land.",
       description: "I plan, shoot, edit and finish videos with pacing, motion graphics, sound and colour that serve the story. From a 15-second vertical to a long-form documentary, the format changes; the standard doesn’t.",
       deliverables: ["Cinematography & directing", "Video editing", "Motion graphics & titles", "Colour grading & sound finishing", "9:16 / 1:1 / 16:9 delivery"],
       goodFor: "Campaigns, documentaries, talking-head series and social-first video that needs to feel crafted, not assembled."

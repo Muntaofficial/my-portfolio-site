@@ -42,7 +42,7 @@
             <span class="suite-tc" id="heroTc" aria-hidden="true">00:00:00:00</span>
             <span class="suite-index"><b id="heroIdx">01</b> / ${pad(n)}</span>
           </div>
-          <button type="button" class="suite-screen" id="heroPlay" data-cursor="Play">
+          <button type="button" class="suite-screen" id="heroPlay">
             <span class="suite-frames">
               ${clips.map((v, i) => `<span class="suite-frame ${v.format === "longform" ? "" : "is-contain"} ${i === 0 ? "is-active" : ""}" style="--thumb:url('${new URL(v.thumb, document.baseURI).href}')"><img src="${v.thumb}" alt="" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async" width="1100" height="619"></span>`).join("")}
             </span>

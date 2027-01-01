@@ -383,3 +383,6 @@ h2.section-light-accent em { color: var(--blue); }
 .video-card[data-format="longform"] .video-top-chips { top: auto; bottom: 10px; right: auto; }
 .video-card[data-format="longform"] .video-top-chips .chip:first-child { display: none; }
 @media (min-width: 1025px) and (max-height: 800px) { .hero-seal { display: none; } .suite-bar { padding-right: 6px; } }
+
+/* the cursor itself says "Play" on work cards, so the button underneath steps aside */
+.has-cursor .work-card .play-orb { display: none; }
