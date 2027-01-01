@@ -7,6 +7,7 @@
 
   const DATA = window.SITE_DATA;
   if (!DATA) return;
+  DATA.videos = DATA.videos.filter((v) => !v.hidden);
 
   /* ---------- tiny helpers ---------- */
   const qs = (sel, ctx = document) => ctx.querySelector(sel);
@@ -22,14 +23,11 @@
 
   /* ---------- data maps ---------- */
   const videoMap = new Map(DATA.videos.map((v) => [v.id, v]));
-  const caseMap = new Map(DATA.caseStudies.map((c) => [c.id, c]));
-  const workMap = new Map([...DATA.caseStudies, ...DATA.videos].map((w) => [w.id, w]));
   const formatMap = new Map(DATA.videoFormats.map((f) => [f.key, f]));
   const formatLabel = (key) => {
     const f = formatMap.get(key);
     return f ? `${f.label} · ${f.ratio}` : "Video";
   };
-  const typeLabel = (type) => DATA.typeLabels[type] || type;
 
   /* ---------- icons ---------- */
   const stroke = (paths) =>
@@ -58,6 +56,9 @@
     mail: stroke('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 5.7 8.5-5.7"/>'),
     phone: stroke('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),
     pin: stroke('<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>'),
+    sound: stroke('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>'),
+    muted: stroke('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/>'),
+    expand: stroke('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'),
     download: stroke('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
     chat: stroke('<path d="M20 15a3 3 0 0 1-3 3H9l-5 3V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8Z"/><path d="M8.5 9.5h7M8.5 13h4.5"/>')
   };
@@ -284,58 +285,95 @@
     document.addEventListener("modalopen", () => setState(null));
   }
 
-  /* ---------- shared visual renderers for case-study cards ---------- */
-  function workVisual(item) {
-    const v = item.visual || {};
-    if (v.kind === "script") {
-      return `<span class="visual visual-script theme-${esc(v.theme || "cobalt")}">
-        <span class="visual-top"><span class="visual-kicker">${v.kicker}</span><span class="visual-meta">${v.meta}</span></span>
-        <span class="visual-line">${v.line}</span>
-        <span class="visual-foot"><span>${v.caption}</span><span class="visual-arrow">${ICON.arrowUpRight}</span></span>
-      </span>`;
-    }
-    if (v.kind === "social") {
-      const style = v.bg ? ` style="--bg:url('${new URL(v.bg, document.baseURI).href}')"` : "";
-      return `<span class="visual visual-social theme-${esc(v.theme || "ink")}"${style}>
-        <span class="social-backdrop"></span>
-        <span class="visual-top"><span class="visual-kicker">${v.kicker}</span><span class="social-mono">${v.monogram}</span></span>
-        <span class="social-body">
-          <span class="social-brand">${v.brand}</span>
-          <span class="visual-line">${v.line}</span>
-          <span class="social-pillars">${v.pillars.map((p) => `<span>${p}</span>`).join("")}</span>
+  /* ---------- video cards: every box takes the exact shape of its video ---------- */
+  const RATIO = { longform: 16 / 9, square: 1, vertical: 9 / 16 };
+  const ratioOf = (v) => RATIO[v.format] || 16 / 9;
+
+  function videoCard(v, index = 0) {
+    const meta = [v.client || v.category, v.duration || v.source].filter(Boolean).join(" · ");
+    return `<button type="button" class="video-card" data-open-video="${escAttr(v.id)}" data-format="${escAttr(v.format)}" data-cursor="Play" data-reveal style="--r:${ratioOf(v).toFixed(4)};--rd:${Math.min(index, 7) * 70}ms" aria-label="Play video: ${escAttr(v.title)}">
+      <span class="video-card-media">
+        <img src="${escAttr(v.thumb)}" alt="" loading="lazy" decoding="async">
+      </span>
+      <span class="video-card-body">
+        <span class="video-card-text">
+          <span class="video-card-title">${esc(v.title)}</span>
+          <span class="video-card-meta">${esc(meta)}</span>
         </span>
-        <span class="visual-foot"><span>${v.brand} · Case study</span><span class="visual-arrow">${ICON.arrowUpRight}</span></span>
-      </span>`;
-    }
-    if (v.kind === "image") {
-      return `<span class="visual visual-image">
-        <img src="${v.image}" alt="" loading="lazy" decoding="async">
-        <span class="visual-image-shade"></span>
-        <span class="visual-top"><span class="visual-kicker">${v.kicker}</span><span class="visual-arrow visual-arrow-solid">${ICON.arrowUpRight}</span></span>
-        <span class="visual-image-bottom"><span class="visual-line">${v.line}</span><span class="visual-caption">${v.caption}</span></span>
-      </span>`;
-    }
-    if (v.kind === "pipeline") {
-      return `<span class="visual visual-pipeline">
-        <span class="visual-top"><span class="visual-kicker">${v.kicker}</span><span class="visual-meta">AI × HUMAN</span></span>
-        <span class="pipe-steps">${v.steps.map((s, i) => `<span class="pipe-chip"><i>${pad(i + 1)}</i>${s}</span>`).join("")}</span>
-        <span class="visual-line">${v.line}</span>
-        <span class="visual-foot"><span>${item.title} · System</span><span class="visual-arrow">${ICON.arrowUpRight}</span></span>
-      </span>`;
-    }
-    // terminal
-    return `<span class="visual visual-terminal">
-      <span class="visual-terminal-bar"><span class="tdots"><i></i><i></i><i></i></span><span>${v.filename || "workflow.log"}</span><span>illustrative</span></span>
-      <span class="visual-terminal-body">${(v.lines || []).map((l) => `<span class="tline ${l.startsWith("$") ? "is-cmd" : ""}">${esc(l)}</span>`).join("")}</span>
-      <span class="visual-foot"><span>${item.title} · System</span><span class="visual-arrow">${ICON.arrowUpRight}</span></span>
-    </span>`;
+        <span class="video-play" aria-hidden="true">${ICON.play}</span>
+      </span>
+    </button>`;
   }
 
-  /* ---------- modal: video player + case study reader ---------- */
+  /* Rows share one height: each card grows by its own ratio, so nothing is cropped or padded. */
+  function rowsHTML(rows) {
+    return rows.map((row) => {
+      const ids = Array.isArray(row) ? row : row.items;
+      const gap = !Array.isArray(row) && row.fill ? `<i class="reel-gap" style="--r:${row.fill.toFixed(3)}"></i>` : "";
+      const shapes = Array.from(new Set(ids.map((v) => v.format))).join(" ");
+      return `<div class="reel-row" data-shapes="${shapes}" data-count="${ids.length}">${ids.map((v, i) => videoCard(v, i)).join("")}${gap}</div>`;
+    }).join("");
+  }
+
+  /* For mixed lists (search results): fill rows up to a comfortable total width. */
+  function packRows(items, width) {
+    const target = width > 1000 ? 3.5 : width > 600 ? 2.5 : 1.6;
+    const rows = [];
+    let row = [], sum = 0;
+    items.forEach((v) => {
+      const r = ratioOf(v);
+      if (row.length && sum + r / 2 > target) { rows.push({ items: row }); row = []; sum = 0; }
+      row.push(v); sum += r;
+    });
+    if (row.length) rows.push({ items: row, fill: sum < target * 0.8 ? target - sum : 0 });
+    return rows;
+  }
+
+  /* ---------- light and dark ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const buttons = qsa("[data-theme-toggle]");
+    const paint = () => {
+      const dark = root.dataset.theme === "dark";
+      buttons.forEach((b) => {
+        b.setAttribute("aria-pressed", String(dark));
+        b.setAttribute("aria-label", dark ? "Switch to the light version" : "Switch to the dark version");
+      });
+      const meta = qs('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? "#0a0a0e" : "#f3f0e8";
+    };
+    const apply = (theme) => { root.dataset.theme = theme; paint(); };
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch (err) { /* private mode: lasts for this page only */ }
+      if (!document.startViewTransition || reducedMotion.matches) { apply(next); return; }
+      // The new version opens as a circle from the button.
+      const r = b.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add("is-theming");
+      const t = document.startViewTransition(() => apply(next));
+      t.ready.then(() => root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: "cubic-bezier(0.65, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+      )).catch(() => {});
+      t.finished.catch(() => {}).then(() => root.classList.remove("is-theming"));
+    }));
+    // Follow the device until the visitor picks a version.
+    const sys = window.matchMedia("(prefers-color-scheme: dark)");
+    if (sys.addEventListener) sys.addEventListener("change", (e) => {
+      let saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (err) { /* ignore */ }
+      if (!saved) apply(e.matches ? "dark" : "light");
+    });
+    paint();
+  }
+
+  /* ---------- modal: video player ---------- */
   const modal = qs("#workModal");
   const modalPanel = qs("#modalPanel");
   const modalContent = qs("#modalContent");
-  let modalState = { open: false, lastFocus: null, type: null, list: [], index: 0, related: [] };
+  let modalState = { open: false, lastFocus: null, list: [], index: 0 };
   let hideTimer = 0;
 
   function videoPanelClass(v) {
@@ -343,27 +381,147 @@
     return `modal-panel is-video is-${v.format} is-src-${source}`;
   }
 
-  function buildEmbed(item) {
-    const src = typeof item === "string" ? item : item.video;
-    const sep = src.includes("?") ? "&" : "?";
-    // Instagram reels use their public embed view — no autoplay params needed.
-    if (src.includes("instagram.com")) return src + sep + "utm_source=ig_embed&utm_campaign=loading";
-    const params = src.includes("vimeo")
-      ? "autoplay=1&title=0&byline=0&portrait=0&dnt=1&playsinline=1"
-      : "autoplay=1&rel=0&modestbranding=1&playsinline=1";
-    return src + sep + params;
+  /* ---------- clean player ----------
+     YouTube and Vimeo draw their titles and buttons over the picture. Here the
+     picture stays empty: the player's own bars fall outside the visible frame and
+     the controls live in a bar underneath. */
+  const isVimeo = (v) => v.video.includes("vimeo");
+  const isInstagram = (v) => v.video.includes("instagram.com");
+  function buildEmbed(v) {
+    const sep = v.video.includes("?") ? "&" : "?";
+    if (isInstagram(v)) return `${v.video}${sep}utm_source=ig_embed&utm_campaign=loading`;
+    const origin = /^http/.test(location.origin) ? `&origin=${encodeURIComponent(location.origin)}` : "";
+    return v.video + sep + (isVimeo(v)
+      ? "autoplay=1&controls=0&title=0&byline=0&portrait=0&badge=0&dnt=1&playsinline=1&autopause=0"
+      : `autoplay=1&controls=0&rel=0&playsinline=1&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1${origin}`);
+  }
+
+  const clock = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
+  let player = null;
+  function stopPlayer() { if (player) player.destroy(); player = null; }
+
+  function startPlayer(v) {
+    stopPlayer();
+    const media = qs(".modal-media", modalContent), bar = qs(".player-bar", modalContent);
+    if (!media || !bar) return;
+    const frame = qs("iframe", media);
+    const vimeo = isVimeo(v);
+    const btn = qs("[data-player-toggle]", bar), mute = qs("[data-player-mute]", bar), full = qs("[data-player-full]", bar);
+    const range = qs("input", bar), time = qs("[data-player-time]", bar);
+    let playing = false, muted = false, duration = 0, now = 0, dragging = false, started = false, idle = 0;
+
+    const say = (msg) => { if (frame.contentWindow) frame.contentWindow.postMessage(vimeo ? msg : JSON.stringify(msg), "*"); };
+    const call = (yt, vm, value) => say(vimeo
+      ? (value === undefined ? { method: vm } : { method: vm, value })
+      : { event: "command", func: yt, args: value === undefined ? [] : [value, true] });
+    const paint = () => {
+      media.classList.toggle("is-playing", playing);
+      btn.innerHTML = playing ? ICON.pause : ICON.play;
+      btn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      mute.innerHTML = muted ? ICON.muted : ICON.sound;
+      mute.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+      if (!dragging && duration) range.value = String(Math.round((now / duration) * 1000));
+      range.style.setProperty("--p", `${range.value / 10}%`);
+      time.textContent = duration ? `${clock(now)} / ${clock(duration)}` : (v.duration || "");
+      range.setAttribute("aria-valuetext", time.textContent);
+    };
+    const began = () => { started = true; media.classList.add("has-started"); media.classList.remove("is-ended", "needs-tap"); };
+    const ended = () => { playing = false; media.classList.add("is-ended"); paint(); };
+    const toggle = () => {
+      if (!started) { call("playVideo", "play"); return; }
+      if (media.classList.contains("is-ended")) { seek(0); call("playVideo", "play"); return; }
+      call(playing ? "pauseVideo" : "playVideo", playing ? "pause" : "play");
+      playing = !playing; paint();
+    };
+    const seek = (t) => { now = t; call("seekTo", "setCurrentTime", t); media.classList.remove("is-ended"); paint(); };
+
+    const onMessage = (e) => {
+      if (e.source !== frame.contentWindow) return;
+      let d = e.data;
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+      if (!d) return;
+      if (vimeo) {
+        if (d.event === "ready") hello();
+        if (d.event === "timeupdate" && d.data) { now = d.data.seconds; duration = d.data.duration || duration; if (!started && now > 0) { playing = true; } if (now > 0) began(); paint(); }
+        if (d.event === "play" || d.event === "playing") { playing = true; paint(); }
+        if (d.event === "pause") { playing = false; paint(); }
+        if (d.event === "ended" || d.event === "finish") ended();
+        return;
+      }
+      if (d.event === "onReady") hello();
+      const info = d.info;
+      const state = d.event === "onStateChange" ? info : info && info.playerState;
+      if (info && typeof info === "object") {
+        if (info.duration) duration = info.duration;
+        if (typeof info.currentTime === "number") now = info.currentTime;
+        if (typeof info.muted === "boolean") muted = info.muted;
+      }
+      if (state === 1) { playing = true; began(); }
+      if (state === 2) playing = false;
+      if (state === 0) { ended(); return; }
+      paint();
+    };
+    function hello() {
+      if (vimeo) ["play", "pause", "timeupdate", "ended"].forEach((value) => say({ method: "addEventListener", value }));
+      else say({ event: "listening", id: 1, channel: "widget" });
+    }
+    const onKey = (e) => {
+      if (e.target.closest && e.target.closest("button, a, input")) return;
+      if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+    };
+    const wake = () => {
+      media.classList.add("is-awake");
+      clearTimeout(idle);
+      idle = setTimeout(() => media.classList.remove("is-awake"), 1800);
+    };
+    const onFull = () => {
+      const on = document.fullscreenElement === media;
+      media.classList.toggle("is-full", on);
+      // In full screen the bar moves in with the picture and hides when the pointer rests.
+      if (on) media.append(bar); else media.after(bar);
+      if (on) wake();
+    };
+
+    window.addEventListener("message", onMessage);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFull);
+    frame.addEventListener("load", hello);
+    const retry = setInterval(() => { if (started) clearInterval(retry); else hello(); }, 600);
+    // Some phones refuse to start with sound: let the first tap reach the player itself.
+    const tap = setTimeout(() => { if (!started) media.classList.add("needs-tap"); }, 2600);
+    btn.addEventListener("click", toggle);
+    media.addEventListener("click", (e) => { if (!e.target.closest(".player-bar")) toggle(); });
+    media.addEventListener("pointermove", wake);
+    mute.addEventListener("click", () => {
+      muted = !muted;
+      if (vimeo) say({ method: "setMuted", value: muted }); else call(muted ? "mute" : "unMute");
+      paint();
+    });
+    range.addEventListener("input", () => { dragging = true; range.style.setProperty("--p", `${range.value / 10}%`); if (duration) time.textContent = `${clock((range.value / 1000) * duration)} / ${clock(duration)}`; });
+    range.addEventListener("change", () => { dragging = false; if (duration) seek((range.value / 1000) * duration); });
+    if (!document.fullscreenEnabled || !media.requestFullscreen) full.hidden = true;
+    full.addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else media.requestFullscreen().catch(() => {}); });
+    paint();
+
+    player = { destroy() {
+      clearInterval(retry); clearTimeout(tap); clearTimeout(idle);
+      window.removeEventListener("message", onMessage);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFull);
+      if (document.fullscreenElement === media) document.exitFullscreen().catch(() => {});
+    } };
   }
 
   let lastPointerCard = null;
   document.addEventListener("click", (e) => {
-    lastPointerCard = e.target.closest("[data-open-video], [data-open-case], #heroPlay");
+    lastPointerCard = e.target.closest("[data-open-video], #heroPlay");
   }, true);
 
   /* Grow the dialog out of the card that opened it. */
   function growFromCard() {
     const card = lastPointerCard;
     if (!card || reducedMotion.matches || !modalPanel.animate) return;
-    const from = (qs(".card-media, .video-card-media, .case-card-media", card) || card).getBoundingClientRect();
+    const from = (qs(".video-card-media, .suite-screen", card) || card).getBoundingClientRect();
     const to = modalPanel.getBoundingClientRect();
     if (!from.width || !to.width) return;
     const dx = from.left + from.width / 2 - (to.left + to.width / 2);
@@ -403,6 +561,7 @@
     modalState.open = false;
     modal.classList.remove("is-open");
     document.documentElement.classList.remove("modal-open");
+    stopPlayer();
     const frame = qs("iframe", modalContent);
     if (frame) frame.src = "about:blank";
     hideTimer = setTimeout(() => {
@@ -419,36 +578,38 @@
 
   function videoModalHTML(v) {
     const total = modalState.list.length;
-    const hasNav = total > 1;
-    const idx = Math.max(0, modalState.list.indexOf(v.id));
-    const chips = [
-      `<span class="chip chip-lime">${typeLabel("video")}</span>`,
-      `<span class="chip chip-outline">${v.category}</span>`,
-      `<span class="chip chip-outline">${formatLabel(v.format)}</span>`,
-      v.duration ? `<span class="chip chip-outline">${v.duration}</span>` : ""
-    ].join("");
+    const meta = [v.client || v.category, formatMap.get(v.format).ratio, v.duration].filter(Boolean).join(" · ");
+    const ig = isInstagram(v);
     return `<div class="modal-media">
-        <iframe src="${buildEmbed(v)}" title="${escAttr(v.title)}" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <iframe src="${buildEmbed(v)}" title="${escAttr(v.title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        ${ig ? "" : `<img class="modal-poster" src="${escAttr(v.thumb)}" alt="">`}
       </div>
+      ${ig ? "" : `<div class="player-bar">
+        <button type="button" class="player-btn is-main" data-player-toggle aria-label="Play">${ICON.play}</button>
+        <input type="range" min="0" max="1000" value="0" step="1" aria-label="Video position">
+        <span class="player-time" data-player-time></span>
+        <button type="button" class="player-btn" data-player-mute aria-label="Turn sound off">${ICON.sound}</button>
+        <button type="button" class="player-btn" data-player-full aria-label="Full screen">${ICON.expand}</button>
+      </div>`}
       <div class="modal-info">
         <div class="modal-info-top">
-          <div class="modal-chips">${chips}</div>
-          ${hasNav ? `<div class="modal-nav">
+          <div>
+            <h2 id="modalTitle">${v.title}</h2>
+            <p class="modal-meta">${meta}</p>
+          </div>
+          ${total > 1 ? `<div class="modal-nav">
             <button type="button" class="icon-btn" data-modal-prev aria-label="Previous video">${ICON.arrowLeft}</button>
-            <span class="modal-counter">${pad(idx + 1)} / ${pad(total)}</span>
             <button type="button" class="icon-btn" data-modal-next aria-label="Next video">${ICON.arrowRight}</button>
           </div>` : ""}
         </div>
-        <h2 id="modalTitle">${v.title}</h2>
         <p class="modal-desc">${v.description}</p>
-        <div class="modal-foot">
-          <ul class="tag-list">${v.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
-          <div class="modal-ext">
-            ${v.client ? `<span class="modal-client">Client · ${v.client}</span>` : ""}
-            <a href="${v.external}" target="_blank" rel="noopener">Open on ${v.source} ${ICON.arrowUpRight}</a>
-          </div>
-        </div>
+        <a class="modal-ext" href="${v.external}" target="_blank" rel="noopener">Open on ${v.source} ${ICON.arrowUpRight}</a>
       </div>`;
+  }
+  function showVideo(v) {
+    modalPanel.className = videoPanelClass(v);
+    modalContent.innerHTML = videoModalHTML(v);
+    startPlayer(v);
   }
 
   function openVideo(id, list) {
@@ -457,100 +618,22 @@
     let ids = Array.isArray(list) && list.length ? list.filter((x) => videoMap.has(x)) : [id];
     ids = Array.from(new Set(ids));
     if (!ids.includes(id)) ids.unshift(id);
-    modalState = { ...modalState, type: "video", list: ids, index: ids.indexOf(id), related: [] };
-    modalPanel.className = videoPanelClass(v);
-    modalContent.innerHTML = videoModalHTML(v);
+    modalState = { ...modalState, list: ids, index: ids.indexOf(id) };
+    showVideo(v);
     openModal();
   }
 
   function stepVideo(dir) {
-    if (modalState.type !== "video" || modalState.list.length < 2) return;
+    if (modalState.list.length < 2) return;
     const next = (modalState.index + dir + modalState.list.length) % modalState.list.length;
     const v = videoMap.get(modalState.list[next]);
     if (!v) return;
     modalState.index = next;
-    modalPanel.className = videoPanelClass(v);
-    modalContent.innerHTML = videoModalHTML(v);
+    showVideo(v);
     // Keep focus on the same control so the arrows can be pressed repeatedly.
     const again = qs(dir < 0 ? "[data-modal-prev]" : "[data-modal-next]", modalContent);
     if (again) again.focus({ preventScroll: true });
     if (modalState.open) document.dispatchEvent(new CustomEvent("modalopen"));
-  }
-
-  function caseBodyHTML(c) {
-    let body = "";
-    if (c.type === "script") {
-      body = `<div class="script-sheet">
-          <div class="script-sheet-head"><span>Script beats</span><span>${c.visual.meta || ""}</span></div>
-          <ol class="beat-list">${c.beats.map((b, i) => `<li>
-            <span class="beat-num">${pad(i + 1)}</span>
-            <div><span class="beat-label">${b.label}</span><p>${b.text}</p></div>
-          </li>`).join("")}</ol>
-          ${c.note ? `<p class="case-note">${c.note}</p>` : ""}
-        </div>
-        <div class="case-two-col">
-          <div><h3>The brief</h3><p>${c.challenge}</p></div>
-          <div><h3>The approach</h3><p>${c.approach}</p></div>
-        </div>
-        <div class="case-block"><h3>What I delivered</h3><ul class="tag-list">${c.deliverables.map((d) => `<li>${d}</li>`).join("")}</ul></div>`;
-    } else if (c.type === "social") {
-      body = `<div class="case-poster">${workVisual(c)}</div>
-        <div class="case-detail-list">${c.details.map((d) => `<div class="case-detail"><h3>${d.label}</h3><p>${d.text}</p></div>`).join("")}</div>`;
-    } else {
-      let visual = "";
-      if (c.visual.kind === "image") {
-        visual = `<div class="case-gallery">${c.gallery.map((g) => `<figure><img src="${g.src}" alt="${escAttr(g.alt)}" loading="lazy" decoding="async"></figure>`).join("")}</div>`;
-      } else if (c.visual.kind === "pipeline") {
-        visual = `<div class="case-pipeline">${c.visual.steps.map((s, i) => `<span class="case-pipe-step"><i>${pad(i + 1)}</i>${s}</span>${i < c.visual.steps.length - 1 ? `<span class="case-pipe-arrow">${ICON.arrowRight}</span>` : ""}`).join("")}</div>`;
-      } else {
-        visual = `<div class="terminal case-terminal">
-          <div class="terminal-bar"><span class="tdots"><i></i><i></i><i></i></span><span>${c.visual.filename || "workflow.log"}</span><span class="terminal-status">illustrative</span></div>
-          <div class="terminal-body">${c.visual.lines.map((l) => `<div class="tline ${l.startsWith("$") ? "is-cmd" : ""}">${esc(l)}</div>`).join("")}</div>
-        </div>`;
-      }
-      body = `${visual}
-        <div class="case-detail-list">${c.details.map((d) => `<div class="case-detail"><h3>${d.label}</h3><p>${d.text}</p></div>`).join("")}</div>
-        ${c.note ? `<p class="case-note">${c.note}</p>` : ""}`;
-    }
-
-    const related = (c.relatedVideoIds || []).map((id) => videoMap.get(id)).filter(Boolean);
-    const relatedHTML = related.length ? `<div class="case-related">
-        <h3>Watch the work</h3>
-        <div class="related-list">${related.map((v) => `<button type="button" class="related-video" data-modal-video="${v.id}">
-          <span class="rel-thumb"><img src="${v.thumb}" alt="" loading="lazy" decoding="async"><span class="rel-play">${ICON.play}</span></span>
-          <span class="rel-text"><em>${v.category}${v.duration ? ` · ${v.duration}` : ""}</em><strong>${v.title}</strong></span>
-        </button>`).join("")}</div>
-      </div>` : "";
-
-    return `${body}
-      ${relatedHTML}
-      <footer class="case-foot">
-        <ul class="tag-list">${c.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
-        <a class="btn btn-ink" href="index.html#contact">Start a project like this ${ICON.arrowUpRight}</a>
-      </footer>`;
-  }
-
-  function openCase(id) {
-    const c = caseMap.get(id);
-    if (!c) return;
-    modalState = { ...modalState, type: "case", id, list: [], index: 0, related: c.relatedVideoIds || [] };
-    modalPanel.className = "modal-panel is-case";
-    modalContent.innerHTML = `<article class="case-modal">
-        <header class="case-head">
-          <div class="modal-chips">
-            <span class="chip chip-blue">${typeLabel(c.type)}</span>
-            <span class="chip chip-soft">${c.period}</span>
-          </div>
-          <h2 id="modalTitle">${c.title}</h2>
-          <p class="case-summary">${c.summary}</p>
-          <dl class="case-meta">
-            <div><dt>Client / context</dt><dd>${c.client}</dd></div>
-            <div><dt>Role</dt><dd>${c.role}</dd></div>
-          </dl>
-        </header>
-        ${caseBodyHTML(c)}
-      </article>`;
-    openModal();
   }
 
   function initModal() {
@@ -561,20 +644,15 @@
       if (prev) { stepVideo(-1); return; }
       const next = e.target.closest("[data-modal-next]");
       if (next) { stepVideo(1); return; }
-      const related = e.target.closest("[data-modal-video]");
-      if (related) {
-        const id = related.dataset.modalVideo;
-        const list = modalState.related && modalState.related.includes(id) ? modalState.related : [id];
-        openVideo(id, list);
-      }
     });
     document.addEventListener("keydown", (e) => {
       if (!modalState.open) return;
       if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+      if (e.target.matches && e.target.matches("input")) { if (e.key !== "Tab") return; }
       if (e.key === "ArrowLeft") { stepVideo(-1); return; }
       if (e.key === "ArrowRight") { stepVideo(1); return; }
       if (e.key !== "Tab") return;
-      const focusables = qsa("button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex='-1'])", modal)
+      const focusables = qsa("button:not([disabled]), a[href], input, [tabindex]:not([tabindex='-1'])", modal)
         .filter((el) => el.offsetParent !== null);
       if (!focusables.length) return;
       const first = focusables[0], last = focusables[focusables.length - 1];
@@ -589,11 +667,11 @@
   /* ---------- filter morph: cards glide to their new places ---------- */
   function morph(container, update) {
     if (!document.startViewTransition || reducedMotion.matches || document.hidden) { update(); return; }
-    const name = (on) => qsa("[data-open-video], [data-open-case], .work-cta", container).forEach((el) => {
+    const name = (on) => qsa("[data-open-video]", container).forEach((el) => {
       if (!on) { el.style.viewTransitionName = ""; return; }
       const r = el.getBoundingClientRect();
       if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
-      el.style.viewTransitionName = "card-" + (el.dataset.openVideo || el.dataset.openCase || "cta");
+      el.style.viewTransitionName = "card-" + el.dataset.openVideo;
     });
     const root = document.documentElement;
     root.classList.add("is-morphing");
@@ -639,6 +717,7 @@
 
   /* ---------- boot ---------- */
   bindProfile();
+  initTheme();
   initChrome();
   initCursor();
   initModal();
@@ -646,8 +725,8 @@
 
   window.App = {
     DATA, ICON, qs, qsa, pad, esc, escAttr, reducedMotion, scrollBehavior,
-    videoMap, caseMap, workMap, formatMap, formatLabel, typeLabel,
-    morph, initReveal, initCounters, animateCounter, workVisual, copyText,
-    openVideo, openCase, scrollToEl, closeModal, buildEmbed
+    videoMap, formatMap, formatLabel, ratioOf,
+    morph, initReveal, initCounters, animateCounter, videoCard, rowsHTML, packRows, copyText,
+    openVideo, scrollToEl, closeModal, buildEmbed
   };
 })();

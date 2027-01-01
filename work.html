@@ -5,24 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <style>@view-transition{navigation:auto}</style>
   <script>document.documentElement.classList.add("js");["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){if(e.viewTransition){e.viewTransition.ready.catch(function(){});e.viewTransition.finished.catch(function(){})}})})</script>
-  <title>Work Archive — Mohammad Moontasir | Video, Scripts, Social &amp; AI</title>
-  <meta name="description" content="Explore 35 videos, script samples, social media case studies and AI projects by Mohammad Moontasir — filter by type, format or keyword.">
+  <script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;if(t==="dark")addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=theme-color]");if(m)m.content="#0a0a0e"})})(document.documentElement)</script>
+  <title>Videos — Mohammad Moontasir | Reels, YouTube, Documentaries &amp; Motion</title>
+  <meta name="description" content="Talking-head reels, long-form YouTube explainers, documentaries and motion graphics by Mohammad Moontasir. Filter by shape or search by name.">
   <meta name="author" content="Mohammad Moontasir">
   <meta name="theme-color" content="#f3f0e8">
   <link rel="canonical" href="https://www.moontasir.com.bd/work.html">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mohammad Moontasir">
-  <meta property="og:title" content="Work Archive — Mohammad Moontasir">
-  <meta property="og:description" content="35 videos, scripts, social media case studies and AI projects. Filter by type, format or keyword.">
+  <meta property="og:title" content="Videos — Mohammad Moontasir">
+  <meta property="og:description" content="Reels, long-form YouTube, documentaries and motion graphics by Mohammad Moontasir.">
   <meta property="og:url" content="https://www.moontasir.com.bd/work.html">
   <meta property="og:image" content="https://www.moontasir.com.bd/assets/img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mohammad Moontasir — From first idea to final cut.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Work Archive — Mohammad Moontasir">
-  <meta name="twitter:description" content="35 videos, scripts, social media case studies and AI projects — filter by type, format or keyword.">
+  <meta name="twitter:title" content="Videos — Mohammad Moontasir">
+  <meta name="twitter:description" content="Reels, long-form YouTube, documentaries and motion graphics by Mohammad Moontasir.">
   <meta name="twitter:image" content="https://www.moontasir.com.bd/assets/img/og-cover.jpg">
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -37,6 +38,7 @@
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/motion.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
   <noscript><style>.nav-toggle{display:none!important}.format-group{display:flex!important}</style></noscript>
 </head>
 <body class="page-work">
@@ -73,17 +75,23 @@
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="Mohammad Moontasir — home">
-        <img src="assets/logo-cobalt.png" alt="Mohammad Moontasir" width="131" height="31">
+        <img class="logo-light" src="assets/logo-cobalt.png" alt="Mohammad Moontasir" width="131" height="31">
+        <img class="logo-dark" src="assets/logo-lime.png" alt="" width="131" height="31">
       </a>
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="index.html">Home</a>
+        <a href="work.html" class="is-active" aria-current="page">Work</a>
         <a href="index.html#about">About</a>
         <a href="index.html#services">Services</a>
-        <a href="work.html" class="is-active" aria-current="page">Work</a>
         <a href="index.html#contact">Contact</a>
       </nav>
       <div class="header-actions">
         <span class="header-status"><span class="live-dot" aria-hidden="true"></span>Available for projects</span>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark version" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="moonCut"><rect width="24" height="24" fill="#fff"/><circle class="tt-bite" cx="25" cy="3" r="7" fill="#000"/></mask></defs>
+            <circle class="tt-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#moonCut)"/>
+            <g class="tt-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></g></svg>
+        </button>
         <a class="btn btn-ink header-cta" href="index.html#contact">Let’s talk
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
         </a>
@@ -97,9 +105,9 @@
   <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a href="index.html"><span>01</span>Home</a>
-      <a href="index.html#about"><span>02</span>About</a>
-      <a href="index.html#services"><span>03</span>Services</a>
-      <a href="work.html" class="is-active" aria-current="page"><span>04</span>Work</a>
+      <a href="work.html" class="is-active" aria-current="page"><span>02</span>Work</a>
+      <a href="index.html#about"><span>03</span>About</a>
+      <a href="index.html#services"><span>04</span>Services</a>
       <a href="index.html#contact"><span>05</span>Contact</a>
     </nav>
     <div class="mobile-menu-foot">
@@ -126,29 +134,18 @@
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="index.html">Home</a>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Work archive</span>
+          <span aria-current="page">Videos</span>
         </nav>
         <div class="archive-top">
           <div data-reveal>
-            <span class="section-tag">Work archive</span>
+            <span class="section-tag">All videos</span>
             <h1 class="archive-title" id="archiveTitle">
               <span class="line">The work,</span>
               <span class="line"><em>in full.</em></span>
             </h1>
           </div>
           <div class="archive-side" data-reveal>
-            <p class="archive-copy">Every video, script sample, social case study and AI experiment in one place. The newest YouTube explainers and Instagram reels come first — then filter by type, format or keyword to find what you need.</p>
-            <div class="archive-facts" aria-label="Archive at a glance">
-              <div class="archive-fact"><b id="statVideos">35</b><span>Videos</span></div>
-              <div class="archive-fact"><b id="statCases">9</b><span>Case studies</span></div>
-              <div class="archive-fact"><b id="statTotal">44</b><span>Pieces of work</span></div>
-            </div>
-            <div class="archive-jump" aria-label="Jump to a category">
-              <a class="filter-pill" href="#archive" data-jump-filter="video">Videos <span data-jump-count="video">35</span></a>
-              <a class="filter-pill" href="#archive" data-jump-filter="script">Scripts <span data-jump-count="script">3</span></a>
-              <a class="filter-pill" href="#archive" data-jump-filter="social">Social media <span data-jump-count="social">3</span></a>
-              <a class="filter-pill" href="#archive" data-jump-filter="ai">AI &amp; automation <span data-jump-count="ai">3</span></a>
-            </div>
+            <p class="archive-copy">Talking heads, long-form YouTube, documentaries and motion graphics. Choose a shape, or search for a name.</p>
           </div>
         </div>
       </div>
@@ -157,25 +154,18 @@
     <!-- ============================================================
          ARCHIVE + TOOLBAR
          ============================================================ -->
-    <section class="archive-main" id="archive" aria-label="Work archive">
+    <section class="archive-main" id="archive" aria-label="All videos">
       <div class="container">
-        <div class="archive-toolbar" role="search" aria-label="Filter the work archive">
+        <div class="archive-toolbar" role="search" aria-label="Filter the videos">
           <div class="toolbar-row">
-            <div class="filter-group" id="archiveFilters" role="group" aria-label="Filter by type"></div>
+            <div class="filter-group" id="archiveFilters" role="group" aria-label="Filter by shape"></div>
             <div class="search-box">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg>
-              <input type="search" id="archiveSearch" placeholder="Search videos, clients, scripts…" aria-label="Search the work archive" autocomplete="off" spellcheck="false" enterkeyhint="search">
+              <input type="search" id="archiveSearch" placeholder="Search videos…" aria-label="Search videos" autocomplete="off" spellcheck="false" enterkeyhint="search">
               <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><use href="#i-close"/></svg>
               </button>
             </div>
-          </div>
-          <div class="toolbar-sub" id="toolbarSub">
-            <div class="format-group" id="archiveFormats" role="group" aria-label="Filter videos by format"></div>
-            <span class="results-count" id="archiveCount" aria-live="polite"></span>
-            <button type="button" class="clear-all" id="archiveClear">Clear filters
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:11px;height:11px"><use href="#i-close"/></svg>
-            </button>
           </div>
         </div>
 
@@ -194,7 +184,7 @@
             <h2 class="closing-title" id="closingTitle">Like something here?<br>Let’s make <em>yours.</em></h2>
           </div>
           <div class="closing-side">
-            <p>Whether it’s one video or a full content engine, tell me what you’re trying to achieve and I’ll tell you how I’d approach it.</p>
+            <p>One video or a whole series: tell me what you’re trying to achieve and I’ll tell you how I’d approach it.</p>
             <div class="closing-actions">
               <a class="btn btn-lime" href="index.html#contact">Start a project
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
@@ -215,7 +205,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <img src="assets/logo-lime.png" alt="Mohammad Moontasir" width="151" height="36" loading="lazy">
-          <p>Video content strategist and creator. I plan, write, create and manage content, and use AI to build smarter ways of doing it.</p>
+          <p>Video content strategist and creator. I plan, shoot, edit and finish videos that people actually watch.</p>
           <a class="text-link text-link-light" href="mailto:mohmoontasir@gmail.com">mohmoontasir@gmail.com
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
           </a>
@@ -226,7 +216,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="index.html#about">About</a></li>
             <li><a href="index.html#services">Services</a></li>
-            <li><a href="work.html">Work archive</a></li>
+            <li><a href="work.html">All videos</a></li>
             <li><a href="index.html#contact">Contact</a></li>
           </ul>
         </div>
@@ -253,7 +243,7 @@
       </div>
       <div class="footer-bottom">
         <span>© <span data-year>2026</span> Mohammad Moontasir. All rights reserved.</span>
-        <span>Chattogram, Bangladesh · Built with care (and a little AI).</span>
+        <span>Chattogram, Bangladesh · Working worldwide.</span>
         <a class="to-top" href="#main">Back to top
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-up"/></svg>
         </a>

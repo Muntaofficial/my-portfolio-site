@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>document.documentElement.classList.add("js")</script>
+  <script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;if(t==="dark")addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=theme-color]");if(m)m.content="#0a0a0e"})})(document.documentElement)</script>
   <title>Page not found — Mohammad Moontasir</title>
-  <meta name="description" content="This page doesn't exist. Head back to Mohammad Moontasir's portfolio or browse the work archive.">
+  <meta name="description" content="This page doesn't exist. Head back to Mohammad Moontasir's portfolio or browse the videos.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f3f0e8">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -18,18 +19,20 @@
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/motion.css">
+  <link rel="stylesheet" href="/assets/css/theme.css">
 </head>
 <body>
   <main class="notfound">
     <a class="notfound-brand" href="/index.html" aria-label="Mohammad Moontasir — home">
-      <img src="/assets/logo-cobalt.png" alt="Mohammad Moontasir" width="131" height="31">
+      <img class="logo-light" src="/assets/logo-cobalt.png" alt="Mohammad Moontasir" width="131" height="31">
+      <img class="logo-dark" src="/assets/logo-lime.png" alt="" width="131" height="31">
     </a>
     <div class="notfound-code" aria-hidden="true">4<em>0</em>4</div>
     <h1>This page took a different cut.</h1>
     <p>The link may be old, or the page may have moved. Everything worth watching is still one click away.</p>
     <div class="notfound-actions">
       <a class="btn btn-ink" href="/index.html">Back to home</a>
-      <a class="btn btn-outline" href="/work.html">Browse the work archive</a>
+      <a class="btn btn-outline" href="/work.html">Browse the videos</a>
     </div>
   </main>
 </body>

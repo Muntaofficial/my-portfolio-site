@@ -9,8 +9,6 @@
 
 /* Lenis smooth scrolling */
 html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-stopped { overflow: clip; }
-.lenis.lenis-smooth iframe { pointer-events: auto; }
 
 /* --- header ---------------------------------------------------------------- */
 .site-header { transition: transform 0.55s var(--out), height 0.3s var(--ease), background-color 0.3s, border-color 0.3s; }
@@ -78,10 +76,6 @@ html.lenis, html.lenis body { height: auto; }
   background: var(--thumb) center / cover;
   filter: blur(26px) brightness(0.5) saturate(1.25);
 }
-.suite-shade { position: absolute; inset: 0; z-index: 1; background: radial-gradient(closest-side, rgba(8, 8, 12, 0.34), transparent); opacity: 0; transition: opacity 0.4s; }
-.suite-screen:hover .suite-shade { opacity: 1; }
-.suite-screen .play-orb { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; transition: scale 0.5s var(--out), background-color 0.3s; }
-.suite-screen:hover .play-orb { scale: 1.12; background: #fff; }
 .suite-caption { padding: 14px 6px 13px; min-height: 84px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .suite-kicker { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--lime); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .suite-title {
@@ -111,7 +105,7 @@ html.lenis, html.lenis body { height: auto; }
   color: #fff;
   transition: background-color 0.25s, color 0.25s;
 }
-.suite-transport button:hover { background: var(--lime); color: var(--ink); }
+.suite-transport button:hover { background: var(--lime); color: var(--k); }
 .suite-transport .icon { width: 14px; height: 14px; }
 #heroToggle .icon:last-child, #heroToggle.is-paused .icon:first-child { display: none; }
 #heroToggle.is-paused .icon:last-child { display: block; }
@@ -175,12 +169,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
 /* media cards open like an aperture instead of fading */
-.js .work-card[data-reveal], .js .work-cta[data-reveal] { opacity: 1; transform: translateY(60px) scale(0.96); clip-path: inset(16% 9% 16% 9% round 40px); }
-.js .work-card[data-reveal].is-visible, .js .work-cta[data-reveal].is-visible { transform: none; clip-path: inset(0 0 0 0 round 22px); }
-.js .work-card[data-reveal] .card-media > img { transform: scale(1.32); }
-.js .work-card[data-reveal].is-visible .card-media > img { transform: none; transition: transform 1.4s var(--out) var(--rd, 0ms); }
-.js .video-card[data-reveal] .video-card-media, .js .case-card[data-reveal] .case-card-media { clip-path: inset(14% 8% 14% 8% round 30px); transition: clip-path 1.1s var(--out) var(--rd, 0ms); }
-.js .video-card[data-reveal].is-visible .video-card-media, .js .case-card[data-reveal].is-visible .case-card-media { clip-path: inset(0 0 0 0 round 16px); }
+.js .video-card[data-reveal] .video-card-media { clip-path: inset(14% 8% 14% 8% round 30px); transition: clip-path 1.1s var(--out) var(--rd, 0ms); }
+.js .video-card[data-reveal].is-visible .video-card-media { clip-path: inset(0 0 0 0 round 16px); }
 /* headings with split words handle their own entrance */
 .motion [data-reveal].has-split { opacity: 1; transform: none; }
 
@@ -189,7 +179,6 @@ html.lenis, html.lenis body { height: auto; }
 .ticker-group { display: flex; align-items: center; flex: none; }
 
 /* --- about ----------------------------------------------------------------- */
-.about-photo-main img, .about-photo-sub img { will-change: transform; }
 .about-lead .lw { transition: opacity 0.35s linear; }
 
 /* experience: the line fills as you read down */
@@ -199,7 +188,7 @@ html.lenis, html.lenis body { height: auto; }
 .exp-item.is-passed .exp-marker::after { transform: none; }
 .exp-item.is-passed .exp-marker span { background: var(--blue); border-color: var(--blue); scale: 1.15; z-index: 2; }
 .exp-role { transition: transform 0.5s var(--out), color 0.3s; }
-.exp-item:hover .exp-role { transform: translateX(6px); color: var(--blue); }
+.exp-item:hover .exp-role { transform: translateX(6px); color: var(--accent); }
 
 /* --- services: floating picture follows the pointer ------------------------ */
 .service-float { position: fixed; left: 0; top: 0; z-index: 90; width: 250px; aspect-ratio: 4 / 5; pointer-events: none; overflow: hidden; border-radius: 18px; clip-path: inset(50% 50% 50% 50% round 18px); transition: clip-path 0.6s var(--out); will-change: transform; }
@@ -208,13 +197,9 @@ html.lenis, html.lenis body { height: auto; }
 .service-float img.is-on { opacity: 1; transform: none; }
 
 /* --- work cards: tilt, glare and live preview ------------------------------ */
-.motion .work-card:not([data-reveal]) { transition: box-shadow 0.5s var(--ease); }
-.work-card::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.2), transparent 60%); }
-.work-card.is-tilting::after { opacity: 1; }
 .live-preview { position: absolute; inset: 0; z-index: 0; overflow: hidden; opacity: 0; transition: opacity 0.5s; pointer-events: none; display: block; }
 .live-preview.is-playing { opacity: 1; }
 .live-preview iframe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 0; pointer-events: none; }
-.card-media:has(.live-preview.is-playing) ~ .play-orb, .live-preview.is-playing ~ .play-orb { opacity: 0 !important; }
 
 /* --- process: steps driven by scroll on large screens ---------------------- */
 .process-track.is-scrolly { height: calc(560px + 300vh); margin-top: clamp(36px, 5vw, 60px); }
@@ -233,9 +218,6 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes ghostIn { from { opacity: 0; transform: translateX(90px); } }
 
 /* --- AI terminal ----------------------------------------------------------- */
-.terminal-body.is-waiting .tline { visibility: hidden; }
-.terminal-body.is-waiting .tline.is-on { visibility: visible; }
-.tline.is-on .tline-tag { animation: tagPop 0.5s var(--out) both 0.25s; }
 @keyframes tagPop { from { opacity: 0; transform: scale(0.5); } }
 
 /* --- section hand-offs ----------------------------------------------------- */
@@ -289,7 +271,6 @@ html.lenis, html.lenis body { height: auto; }
   .hero { padding-top: calc(var(--header-h) + 22px); }
   .hero-title { font-size: clamp(3.4rem, 6vw, 5.6rem); }
   .hero-availability { margin-bottom: 18px; }
-  .hero-proof { margin-top: 22px; padding-top: 14px; }
   .hero-lead { margin-bottom: 22px; }
   .hero-foot { margin-top: 18px; padding-top: 12px; }
   .suite-body { max-width: 560px; }
@@ -297,31 +278,24 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal], .js .work-card[data-reveal], .js .work-cta[data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .js [data-reveal] .video-card-media, .js [data-reveal] .case-card-media { clip-path: none !important; }
-  .js .work-card[data-reveal] .card-media > img { transform: none !important; }
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .js [data-reveal] .video-card-media { clip-path: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* ==========================================================================
    REFINEMENTS TO THE BASE DESIGN
    ========================================================================== */
-h2.section-light-accent em { color: var(--blue); }
+h2.section-light-accent em { color: var(--accent); }
 .about-copy .section-title { margin-bottom: 28px; }
 .marquee-toggle .icon-play, .is-paused .marquee-toggle .icon-pause { display: none; }
 .is-paused .marquee-toggle .icon-play { display: block; }
 .hero-seal { --seal-w: 92px; right: -30px; top: -46px; }
 .suite-bar { padding-right: 62px; }
 /* 16:9 thumbnails keep their full frame, so titles inside them are never cut */
-.work-card.layout-wide { aspect-ratio: 16 / 9; }
-.work-card.layout-std { aspect-ratio: 4 / 4.59; }
-.work-cta { min-height: 0; aspect-ratio: 4 / 4.59; }
-@media (max-width: 960px) { .work-card.layout-wide { aspect-ratio: 16 / 9; } }
 @media (max-width: 700px) {
   .hero-seal { display: none; }
   .suite-bar { padding-right: 6px; }
-  .work-card.layout-std { aspect-ratio: 4 / 4.25; }
-  .work-cta { aspect-ratio: auto; min-height: 270px; }
   .hero-availability { letter-spacing: 0.02em; font-size: 10.5px; }
 }
 
@@ -357,17 +331,8 @@ h2.section-light-accent em { color: var(--blue); }
 .footer-mega { -webkit-text-stroke: 0; color: rgba(243, 240, 232, 0.085); }
 .process-ghost { -webkit-text-stroke: 0; color: rgba(255, 255, 255, 0.045); }
 .process-track.is-scrolly .process-tab { padding-block: 30px; }
-
-@media (max-width: 960px) { .work-cta { grid-column: 1 / -1; aspect-ratio: auto; min-height: 240px; } }
 @media (max-width: 700px) {
   /* long-form cards: full picture on top, caption underneath — nothing covers the thumbnail */
-  .work-card.layout-wide { aspect-ratio: auto; }
-  .work-card.layout-wide .card-media { position: relative; inset: auto; background: #101014; }
-  .work-card.layout-wide .card-media > img { position: relative; height: auto; aspect-ratio: 16 / 9; }
-  .work-card.layout-wide .card-shade { display: none; }
-  .work-card.layout-wide .card-bottom { position: static; padding: 15px 16px 18px; }
-  .work-card.layout-wide .card-title { font-size: 1.35rem; max-width: none; }
-  .work-card.layout-wide .play-orb { top: calc((100vw - 2 * var(--gutter)) * 9 / 32); }
   .footer-mega { font-size: 17.6vw; letter-spacing: -0.06em; }
   /* the filter bar steps aside while reading down and returns on the way up */
   .archive-toolbar { transition: top 0.55s var(--out), transform 0.55s var(--out); }
@@ -380,9 +345,6 @@ h2.section-light-accent em { color: var(--blue); }
 }
 
 /* long-form thumbnails carry their own headline: keep labels out of its way */
-.video-card[data-format="longform"] .video-top-chips { top: auto; bottom: 10px; right: auto; }
-.video-card[data-format="longform"] .video-top-chips .chip:first-child { display: none; }
 @media (min-width: 1025px) and (max-height: 800px) { .hero-seal { display: none; } .suite-bar { padding-right: 6px; } }
 
 /* the cursor itself says "Play" on work cards, so the button underneath steps aside */
-.has-cursor .work-card .play-orb { display: none; }

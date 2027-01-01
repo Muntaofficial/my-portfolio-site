@@ -1,14 +1,13 @@
 /* ==========================================================================
-   HOME — hero reel, trust strip, about, services, selected work, process, AI
-   Load after data.js and core.js.
+   HOME — hero reel, trust strip, about, services, selected work, process
+   Load after data.js, core.js and art.js.
    ========================================================================== */
 (function () {
   "use strict";
   const A = window.App;
   if (!A) return;
-  const { DATA, ICON, qs, qsa, pad, esc, escAttr, reducedMotion, videoMap, formatMap, formatLabel } = A;
-
-  const HOME_WIDE = new Set(["v32", "v33"]);
+  const ART = window.SERVICE_ART || {};
+  const { DATA, ICON, qs, qsa, pad, esc, escAttr, reducedMotion, videoMap, formatMap } = A;
 
   /* ========================================================================
      HERO — a working edit timeline: clips play through, the playhead can be dragged
@@ -20,11 +19,10 @@
     const clips = hero.timeline.map((id) => videoMap.get(id)).filter(Boolean);
     if (!clips.length) return;
     const n = clips.length;
-    const clipLabel = (v) => v.duration || formatMap.get(v.format).ratio;
     const lane = (key) => clips.map((v, i) => {
       const upper = v.format !== "longform";
       if ((key === "V2") !== upper) return "";
-      return `<button type="button" class="clip ${upper ? "is-short" : ""}" data-clip="${i}" style="--i:${i};--thumb:url('${new URL(v.thumb, document.baseURI).href}')" aria-label="Show clip ${i + 1} of ${n}: ${escAttr(v.title)}"><span>${clipLabel(v)}</span></button>`;
+      return `<button type="button" class="clip ${upper ? "is-short" : ""}" data-clip="${i}" style="--i:${i};--thumb:url('${new URL(v.thumb, document.baseURI).href}')" aria-label="Show clip ${i + 1} of ${n}: ${escAttr(v.title)}"></button>`;
     }).join("");
     // Deterministic waveform so the audio lane looks the same on every visit.
     const bars = Array.from({ length: 132 }, (_, i) => {
@@ -42,16 +40,17 @@
             <span class="suite-tc" id="heroTc" aria-hidden="true">00:00:00:00</span>
             <span class="suite-index"><b id="heroIdx">01</b> / ${pad(n)}</span>
           </div>
-          <button type="button" class="suite-screen" id="heroPlay">
+          <div class="suite-stage" id="heroStage" data-shape="${clips[0].format}">
+          <button type="button" class="suite-screen" id="heroPlay" data-cursor="Play">
             <span class="suite-frames">
-              ${clips.map((v, i) => `<span class="suite-frame ${v.format === "longform" ? "" : "is-contain"} ${i === 0 ? "is-active" : ""}" style="--thumb:url('${new URL(v.thumb, document.baseURI).href}')"><img src="${v.thumb}" alt="" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async" width="1100" height="619"></span>`).join("")}
+              ${clips.map((v, i) => `<span class="suite-frame ${i === 0 ? "is-active" : ""}"><img src="${v.thumb}" alt="" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async"></span>`).join("")}
             </span>
-            <span class="suite-shade"></span>
-            <span class="play-orb play-orb-lg">${ICON.play}</span>
           </button>
           <div class="suite-caption">
             <span class="suite-kicker" id="heroKicker"></span>
             <span class="suite-title" id="heroReelTitle"></span>
+            <span class="suite-shape" aria-hidden="true"><b>${ICON.play}</b><span id="heroShape"></span></span>
+          </div>
           </div>
           <div class="suite-timeline">
             <div class="suite-transport">
@@ -70,14 +69,14 @@
         </div>
         <div class="hero-seal" aria-hidden="true">
           <svg viewBox="0 0 100 100" class="seal-ring"><defs><path id="sealCircle" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"/></defs>
-            <text><textPath href="#sealCircle" startOffset="0">IDEA → SCRIPT → VIDEO → SOCIAL → AI → REPEAT → </textPath></text></svg>
+            <text><textPath href="#sealCircle" startOffset="0">IDEA → SHOOT → EDIT → MOTION → SOUND → PLAY → </textPath></text></svg>
           <span class="seal-center">${ICON.asterisk}</span>
         </div>
       </div>`;
 
     const reel = qs("#heroReel"), playBtn = qs("#heroPlay"), tracks = qs("#heroTracks"), head = qs("#heroHead");
     const frames = qsa(".suite-frame", reel), clipBtns = qsa(".clip", reel).sort((x, y) => x.dataset.clip - y.dataset.clip);
-    const kickerEl = qs("#heroKicker"), titleEl = qs("#heroReelTitle"), idxEl = qs("#heroIdx"), tcEl = qs("#heroTc"), toggle = qs("#heroToggle");
+    const kickerEl = qs("#heroKicker"), titleEl = qs("#heroReelTitle"), idxEl = qs("#heroIdx"), stage = qs("#heroStage"), shapeEl = qs("#heroShape"), tcEl = qs("#heroTc"), toggle = qs("#heroToggle");
     const SECONDS = 4.6;           // time each clip holds
     let pos = 0;                   // playhead position, measured in clips
     let current = -1;
@@ -104,7 +103,10 @@
       clipBtns.forEach((b, k) => { b.classList.toggle("is-active", k === i); b.setAttribute("aria-current", String(k === i)); });
       frame.style.zIndex = ++z;
       idxEl.textContent = pad(i + 1);
-      kickerEl.textContent = `${v.category === "Cinematic & Docs" ? "Documentary" : v.source} · ${v.client || v.category}`;
+      stage.dataset.shape = v.format;
+      stage.classList.toggle("is-cut", Boolean(cut));
+      kickerEl.textContent = v.client || v.category;
+      shapeEl.textContent = `${formatMap.get(v.format).ratio} · ${v.duration || v.source}`;
       titleEl.textContent = v.title;
       playBtn.setAttribute("aria-label", `Play video: ${v.title}`);
       if (first || reducedMotion.matches || !frame.animate) return;
@@ -213,17 +215,15 @@
 
     const grid = qs("#statsGrid");
     if (!grid) return;
-    const stats = DATA.stats.map((s) => {
-      let value = s.value;
-      if (s.auto === "videos") value = DATA.videos.length;
-      if (s.auto === "experience") value = DATA.experience.length;
-      if (s.auto === "services") value = DATA.services.length;
-      return { ...s, value };
-    });
-    grid.innerHTML = stats.map((s, i) => `<div class="stat" data-reveal style="--rd:${i * 70}ms">
-        <div class="stat-value"><span data-count="${s.value}" data-suffix="${s.suffix || ""}">${s.value}${s.suffix || ""}</span></div>
+    grid.innerHTML = DATA.stats.map((s, i) => {
+      const value = s.word
+        ? `<span class="stat-word" aria-label="${escAttr(s.word)}">${Array.from(s.word).map((c, k) => `<i aria-hidden="true" style="--n:${k}">${c}</i>`).join("")}</span>`
+        : `<span data-count="${s.count}" data-suffix="${s.suffix || ""}">${s.count}${s.suffix || ""}</span>`;
+      return `<div class="stat" data-reveal style="--rd:${i * 110}ms">
+        <div class="stat-value">${value}</div>
         <p class="stat-label">${s.label}</p>
-      </div>`).join("");
+      </div>`;
+    }).join("");
     A.initCounters(grid);
     A.initReveal(grid);
   }
@@ -236,6 +236,8 @@
     if (!lead) return;
     const about = DATA.about;
     lead.textContent = about.lead;
+    const verbs = qs("#aboutVerbs");
+    if (verbs) verbs.innerHTML = about.verbs.map((v) => `<li><span>${v}</span></li>`).join("");
     const paras = qs("#aboutParagraphs");
     if (paras) paras.innerHTML = about.paragraphs.map((p) => `<p>${p}</p>`).join("");
     const facts = qs("#aboutFacts");
@@ -279,7 +281,7 @@
       return map[title] || "Start a conversation";
     };
 
-    list.innerHTML = DATA.services.map((s, i) => `<div class="service-item ${i === 0 ? "is-open" : ""}" data-preview-img="${s.image || ""}" data-reveal style="--rd:${i * 45}ms">
+    list.innerHTML = DATA.services.map((s, i) => `<div class="service-item ${i === 0 ? "is-open" : ""}" data-art="${s.id}" data-reveal style="--rd:${i * 45}ms">
         <h3 class="service-h">
           <button type="button" class="service-trigger" id="service-trigger-${s.id}" aria-expanded="${i === 0}" aria-controls="service-panel-${s.id}">
             <span class="service-num">${s.num}</span>
@@ -290,6 +292,8 @@
         <div class="service-panel" id="service-panel-${s.id}" role="region" aria-labelledby="service-trigger-${s.id}">
           <div class="service-panel-inner">
             <div class="service-content">
+              <div class="service-art">${ART[s.id] || ""}</div>
+              <div class="service-body">
               <p class="service-desc">${s.description}</p>
               <div class="service-meta">
                 <div class="service-deliverables">
@@ -302,6 +306,7 @@
                 </div>
               </div>
               <button type="button" class="text-link service-cta" data-inquire="${s.id}" data-cursor="Go">${ctaText(s.title)} ${ICON.arrowUpRight}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -325,88 +330,47 @@
   }
 
   /* ========================================================================
-     SELECTED WORK — filterable bento grid
+     SELECTED WORK — 12 videos, each box in its video's own shape
      ======================================================================== */
-  function homeVideoCard(v, index) {
-    const layout = HOME_WIDE.has(v.id) ? "layout-wide" : "layout-std";
-    const contain = v.format !== "longform" ? "media-contain" : "";
-    return `<button type="button" class="work-card ${layout}" data-open-video="${v.id}" data-cursor="Play" data-reveal style="--rd:${Math.min(index, 5) * 50}ms;--thumb:url('${new URL(v.thumb, document.baseURI).href}')" aria-label="Play video: ${escAttr(v.title)}">
-      <span class="card-media ${contain}">
-        <img src="${v.thumb}" alt="" loading="lazy" decoding="async">
-        <span class="card-shade"></span>
-        <span class="card-top">
-          <span class="chip chip-glass">${v.category}</span>
-          ${layout === "layout-wide" ? "" : `<span class="chip chip-glass">${v.duration || formatLabel(v.format)}</span>`}
-        </span>
-        <span class="play-orb">${ICON.play}</span>
-        <span class="card-bottom">
-          <span class="card-kicker">${v.client || "Selected video"} · ${v.source}${layout === "layout-wide" && v.duration ? ` · ${v.duration}` : ""}</span>
-          <span class="card-title">${v.title}</span>
-        </span>
-      </span>
-    </button>`;
-  }
-
-  function homeCaseCard(c, index) {
-    return `<button type="button" class="work-card layout-std work-card-case" data-open-case="${c.id}" data-cursor="Open" data-reveal style="--rd:${Math.min(index, 5) * 50}ms" aria-label="Open case study: ${escAttr(c.title)}">
-      <span class="card-media card-media-visual">${A.workVisual(c)}</span>
-    </button>`;
-  }
-
-  function ctaTileHTML(delay) {
-    const total = DATA.videos.length + DATA.caseStudies.length;
-    return `<a class="work-cta" href="work.html" data-reveal style="--rd:${delay}ms">
-      <span class="work-cta-top"><span class="eyebrow">Full archive</span><span class="work-cta-icon">${ICON.arrowUpRight}</span></span>
-      <span class="work-cta-title">See all <em>${total}</em> pieces of work.</span>
-      <span class="work-cta-foot">Video · Scripts · Social · AI <span class="work-cta-arrow">${ICON.arrowRight}</span></span>
-    </a>`;
-  }
-
   function initHomeWork() {
-    const grid = qs("#workBento");
+    const grid = qs("#workReel");
     const filterBar = qs("#homeFilters");
     if (!grid || !filterBar) return;
-    const all = DATA.homeSelected.map((id) => A.workMap.get(id)).filter(Boolean);
+    const sizes = [["phone", "(max-width: 600px)"], ["tablet", "(max-width: 960px)"], ["desktop", "all"]]
+      .map(([key, media]) => ({ key, mq: window.matchMedia(media) }));
+    const size = () => sizes.find((x) => x.mq.matches).key;
+    const toVideos = (rows) => rows.map((row) => row.map((id) => videoMap.get(id)).filter(Boolean)).filter((row) => row.length);
+    const all = toVideos(DATA.homeRows.desktop).flat();
+    const filters = [{ key: "all", label: "All" }].concat(DATA.videoFormats.map((f) => ({ key: f.key, label: `${f.label} ${f.ratio}` })));
     let active = "all";
 
-    const countFor = (key) => (key === "all" ? all.length : all.filter((item) => item.type === key).length);
-
-    function renderFilters() {
-      filterBar.innerHTML = DATA.homeFilters.map((f) => `<button type="button" class="filter-pill ${f.key === active ? "is-active" : ""}" data-home-filter="${f.key}" aria-pressed="${f.key === active}">${f.label}<span>${countFor(f.key)}</span></button>`).join("");
+    filterBar.innerHTML = filters.map((f) => `<button type="button" class="filter-pill" data-home-filter="${f.key}"><i class="shape-glyph is-${f.key}" aria-hidden="true"></i>${f.label}</button>`).join("");
+    function paintFilters() {
+      qsa("[data-home-filter]", filterBar).forEach((b) => {
+        const on = b.dataset.homeFilter === active;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
     }
-
     function render() {
-      const items = active === "all" ? all : all.filter((item) => item.type === active);
-      const cards = items.map((item, i) => (item.type === "video" ? homeVideoCard(item, i) : homeCaseCard(item, i))).join("");
-      grid.innerHTML = cards + ctaTileHTML(Math.min(items.length, 6) * 50);
+      grid.innerHTML = active === "all"
+        ? A.rowsHTML(toVideos(DATA.homeRows[size()]))
+        : `<div class="video-grid is-${active}">${all.filter((v) => v.format === active).map((v, i) => A.videoCard(v, i)).join("")}</div>`;
       A.initReveal(grid);
     }
-
     filterBar.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-home-filter]");
       if (!btn || btn.dataset.homeFilter === active) return;
       active = btn.dataset.homeFilter;
-      renderFilters();
+      paintFilters();
       A.morph(grid, render);
     });
-
-    // Opening cards in the modal context (hero / minis / bento).
-    document.addEventListener("click", (e) => {
-      const caseBtn = e.target.closest("[data-open-case]");
-      if (caseBtn) { A.openCase(caseBtn.dataset.openCase); return; }
-      const videoBtn = e.target.closest("[data-open-video]");
-      if (!videoBtn) return;
-      const id = videoBtn.dataset.openVideo;
-      const bento = videoBtn.closest("#workBento");
-      if (bento) {
-        const list = qsa("[data-open-video]", bento).map((b) => b.dataset.openVideo);
-        A.openVideo(id, list);
-      } else {
-        if (videoBtn.closest("#workModal")) return;
-        A.openVideo(id, [id]);
-      }
+    sizes.slice(0, 2).forEach((x) => x.mq.addEventListener && x.mq.addEventListener("change", render));
+    grid.addEventListener("click", (e) => {
+      const card = e.target.closest("[data-open-video]");
+      if (card) A.openVideo(card.dataset.openVideo, qsa("[data-open-video]", grid).map((b) => b.dataset.openVideo));
     });
-    renderFilters();
+    paintFilters();
     render();
   }
 
@@ -492,37 +456,6 @@
     render(0, false);
   }
 
-  /* ========================================================================
-     AI & AUTOMATION
-     ======================================================================== */
-  function initAI() {
-    const lead = qs("#aiLead");
-    if (!lead) return;
-    lead.textContent = DATA.ai.lead;
-
-    const terminal = qs("#aiTerminal");
-    if (terminal) {
-      terminal.innerHTML = DATA.ai.terminal.map((l) => {
-        const tag = l.tag ? `<span class="tline-tag tag-${l.tag.replace(/\s+/g, "-")}">${l.tag}</span>` : "";
-        return `<div class="tline ${l.cmd.startsWith("$") ? "is-cmd" : ""}"><span class="tline-text">${esc(l.cmd)}</span>${tag}</div>`;
-      }).join("") + '<span class="tline-cursor" aria-hidden="true"></span>';
-    }
-
-    const stack = qs("#aiStack");
-    if (stack) {
-      stack.innerHTML = DATA.ai.stack.map((g, i) => `<article class="stack-card" data-reveal style="--rd:${i * 70}ms">
-          <div class="stack-head">
-            <span class="stack-icon">${ICON[g.icon] || ICON.spark}</span>
-            <span class="stack-index">0${i + 1}</span>
-          </div>
-          <h3>${g.label}</h3>
-          <p class="stack-note">${g.note}</p>
-          <ul class="stack-items">${g.items.map((it) => `<li>${it}</li>`).join("")}</ul>
-        </article>`).join("");
-      A.initReveal(stack);
-    }
-  }
-
   function bootHome() {
     initHero();
     initTrust();
@@ -530,7 +463,6 @@
     initServices();
     initHomeWork();
     initProcess();
-    initAI();
   }
 
   bootHome();

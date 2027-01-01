@@ -84,7 +84,7 @@
     if (holder) { holder.removeAttribute("data-reveal"); }
 
     gsap.set(words, { yPercent: 125, rotate: 5, transformOrigin: "0% 100%" });
-    const rest = qsa(".hero-availability, .hero-roles, .hero-lead, .hero-actions, .hero-proof, .hero-foot");
+    const rest = qsa(".hero-availability, .hero-roles, .hero-lead, .hero-actions, .hero-foot");
     if (rest.length) gsap.set(rest, { autoAlpha: 0, y: 30 });
     const suite = qs("#suite");
     if (suite) {
@@ -198,11 +198,20 @@
       lead.innerHTML = lead.textContent.trim().split(/\s+/).map((w) => `<span class="lw">${A.esc(w)}</span>`).join(" ");
       gsap.fromTo(".about-lead .lw", { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: lead, start: "top 82%", end: "bottom 48%", scrub: true } });
     }
-    const scrub = { trigger: ".about-collage", start: "top bottom", end: "bottom top", scrub: true };
-    if (qs(".about-collage")) {
-      gsap.fromTo(".about-photo-main img", { scale: 1.22, yPercent: -6 }, { scale: 1.06, yPercent: 5, ease: "none", scrollTrigger: scrub });
-      gsap.fromTo(".about-photo-sub", { y: 70, rotate: 8 }, { y: -50, rotate: 1, ease: "none", scrollTrigger: scrub });
-      gsap.fromTo(".about-sticker", { y: -20, rotate: -14 }, { y: 50, rotate: 26, ease: "none", scrollTrigger: scrub });
+    // Blurred backdrop drifts; the words step forward one at a time as you scroll.
+    const stage = qs(".about-stage");
+    if (stage) {
+      gsap.fromTo(".about-blur-a", { scale: 1.35, yPercent: -8 }, { scale: 1.12, yPercent: 6, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: true } });
+      const words = qsa(".about-verbs li", stage);
+      ScrollTrigger.create({
+        trigger: stage, start: "top 72%", end: "bottom 55%",
+        onUpdate: (self) => {
+          const k = Math.min(words.length - 1, Math.floor(self.progress * words.length));
+          words.forEach((w, i) => w.classList.toggle("is-on", i === k));
+          stage.style.setProperty("--mix", self.progress.toFixed(3));
+        }
+      });
+      if (words[0]) words[0].classList.add("is-on");
     }
     qsa(".exp-item").forEach((item) => ScrollTrigger.create({
       trigger: item, start: "top 66%",
@@ -211,39 +220,47 @@
     }));
   }
 
-  /* ---------- services: picture that trails the pointer over closed rows ---------- */
+  /* ---------- services: the coded scene trails the pointer over closed rows ---------- */
   function services() {
-    const list = qs("#servicesList");
-    if (!list || !fine) return;
-    const items = qsa(".service-item", list).filter((i) => i.dataset.previewImg);
-    if (!items.length) return;
+    const list = qs("#servicesList"), art = window.SERVICE_ART;
+    if (!list || !fine || !art) return;
+    const items = qsa(".service-item", list).filter((i) => art[i.dataset.art]);
     const box = document.createElement("div");
     box.className = "service-float";
     box.setAttribute("aria-hidden", "true");
     document.body.append(box);
-    const imgs = new Map();
-    let filled = false;
-    const fill = () => {
-      if (filled) return;
-      filled = true;
-      items.forEach((it) => { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = it.dataset.previewImg; box.append(im); imgs.set(it, im); });
+    const scenes = new Map();
+    const scene = (it) => {
+      if (!scenes.has(it)) {
+        const el = document.createElement("span");
+        el.innerHTML = art[it.dataset.art].replace(/artPhone/g, "artPhoneFloat");
+        box.append(el);
+        scenes.set(it, el);
+      }
+      return scenes.get(it);
     };
     const x = gsap.quickTo(box, "x", { duration: 0.7, ease: "power3" }), y = gsap.quickTo(box, "y", { duration: 0.7, ease: "power3" }), r = gsap.quickTo(box, "rotation", { duration: 0.8, ease: "power3" });
     let px = 0, settle = 0;
     list.addEventListener("pointermove", (e) => {
-      fill();
       const it = e.target.closest(".service-item");
-      const on = Boolean(it && imgs.has(it) && !it.classList.contains("is-open"));
+      const on = Boolean(it && items.includes(it) && !it.classList.contains("is-open"));
+      if (on) { const el = scene(it); scenes.forEach((s) => s.classList.toggle("is-on", s === el)); }
       box.classList.toggle("is-on", on);
-      imgs.forEach((im, k) => im.classList.toggle("is-on", k === it));
-      x(Math.min(window.innerWidth - 290, e.clientX + 60)); y(e.clientY - 156);
-      r(gsap.utils.clamp(-12, 12, (e.clientX - px) * 0.9)); px = e.clientX;
+      x(Math.min(window.innerWidth - 340, e.clientX + 50)); y(e.clientY - 100);
+      r(gsap.utils.clamp(-10, 10, (e.clientX - px) * 0.9)); px = e.clientX;
       clearTimeout(settle); settle = setTimeout(() => r(0), 90);
     });
-    const off = () => { box.classList.remove("is-on"); r(0); };
+    const off = () => { box.classList.remove("is-on"); scenes.forEach((s) => s.classList.remove("is-on")); r(0); };
     list.addEventListener("pointerleave", off);
     list.addEventListener("click", off);
     window.addEventListener("scroll", off, { passive: true });
+  }
+
+  /* ---------- work rows slide in from alternating sides ---------- */
+  function rows() {
+    const reel = qs("#workReel");
+    if (!reel) return;
+    gsap.fromTo(".work-more-icon", { x: -60 }, { x: 0, ease: "none", scrollTrigger: { trigger: ".work-more", start: "top 100%", end: "top 55%", scrub: true } });
   }
 
   /* ---------- work cards: tilt + live video preview on hover ---------- */
@@ -259,9 +276,11 @@
     };
     const rest = (card) => { card.classList.remove("is-tilting"); gsap.to(card, { rotationY: 0, rotationX: 0, y: 0, duration: 0.9, ease: "power3.out", overwrite: "auto", clearProps: "transform" }); };
     document.addEventListener("pointermove", (e) => {
-      const card = e.target.closest ? e.target.closest(".work-card") : null;
+      const media = e.target.closest ? e.target.closest(".video-card-media") : null;
+      const host = media && media.closest(".video-card");
+      const card = host && !host.hasAttribute("data-reveal") ? media : null;
       if (active && active !== card) { rest(active); active = null; }
-      if (!card || card.hasAttribute("data-reveal") || root.classList.contains("is-morphing")) return;
+      if (!card || root.classList.contains("is-morphing")) return;
       active = card;
       card.classList.add("is-tilting");
       tilt(card, e);
@@ -277,6 +296,7 @@
     const stop = () => {
       clearTimeout(timer);
       host = null;
+      root.classList.remove("is-previewing");
       if (!box) return;
       const old = box;
       old.classList.remove("is-playing");
@@ -288,20 +308,17 @@
 
     function start(card) {
       const v = A.videoMap.get(card.dataset.openVideo);
-      const media = qs(".card-media, .video-card-media", card);
+      const media = qs(".video-card-media", card);
       if (!v || !media || /instagram/.test(v.video)) return;
       const vimeo = /vimeo/.test(v.video);
       const id = v.video.split("/").pop().split("?")[0];
       const src = vimeo
         ? `${v.video}&background=1&autoplay=1&muted=1&loop=1&dnt=1`
         : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${id}&start=12&enablejsapi=1&disablekb=1&iv_load_policy=3`;
-      // Long-form fills the card like its thumbnail; vertical and square sit whole, as their thumbnails do.
-      const ratio = v.format === "vertical" ? 9 / 16 : v.format === "square" ? 1 : 16 / 9;
+      // The box already has the video's own shape. YouTube gets a taller frame, so the
+      // titles it draws along the top and bottom land outside the picture.
       const W = media.clientWidth, H = media.clientHeight;
-      const fillBox = v.format === "longform";
-      let w = W, h = W / ratio;
-      if (fillBox ? h < H : h > H) { h = H; w = H * ratio; }
-      if (!vimeo) { w *= 1.02; h *= 1.02; }
+      const w = W * 1.01, h = vimeo ? H * 1.01 : H + 460;
       box = document.createElement("span");
       box.className = "live-preview";
       box.setAttribute("aria-hidden", "true");
@@ -334,11 +351,11 @@
       const state = d.info && d.info.playerState;
       if ((d.event === "timeupdate" && time > 0.15) || state === 1 || (d.event === "onStateChange" && d.info === 1)) {
         const b = box;
-        setTimeout(() => { if (b === box && b) b.classList.add("is-playing"); }, d.event === "timeupdate" ? 0 : 500);
+        setTimeout(() => { if (b === box && b) { b.classList.add("is-playing"); root.classList.add("is-previewing"); } }, d.event === "timeupdate" ? 0 : 500);
       }
     });
     document.addEventListener("pointerover", (e) => {
-      const card = e.target.closest ? e.target.closest(".work-card[data-open-video], .video-card") : null;
+      const card = e.target.closest ? e.target.closest(".video-card") : null;
       if (card === host) return;
       stop();
       if (!card) return;
@@ -379,33 +396,12 @@
     });
   }
 
-  /* ---------- AI terminal types itself once ---------- */
-  function terminal() {
-    const body = qs("#aiTerminal");
-    if (!body) return;
-    const lines = qsa(".tline", body);
-    body.classList.add("is-waiting");
-    ScrollTrigger.create({
-      trigger: body, start: "top 78%", once: true,
-      onEnter: () => {
-        const tl = gsap.timeline();
-        lines.forEach((line, i) => {
-          const el = qs(".tline-text", line), full = el.textContent, o = { c: 0 };
-          const cmd = line.classList.contains("is-cmd");
-          tl.call(() => { el.textContent = ""; line.classList.add("is-on"); }, null, i ? "+=0.16" : 0);
-          tl.to(o, { c: full.length, duration: full.length * (cmd ? 0.03 : 0.013), ease: "none", onUpdate: () => { el.textContent = full.slice(0, Math.round(o.c)); } });
-        });
-        tl.call(() => body.classList.remove("is-waiting"));
-      }
-    });
-  }
-
   /* ---------- dark and blue sections rise over the one before ---------- */
   function handoffs() {
     ["#process", "#contact", ".site-footer"].forEach((sel) => {
       const el = qs(sel);
       if (!el || (sel === ".site-footer" && qs("#contact"))) return;
-      if (sel === "#contact") { gsap.set(el, { marginTop: -56 }); gsap.set("#ai", { paddingBottom: "+=56" }); }
+      if (sel === "#contact") { gsap.set(el, { marginTop: -56 }); gsap.set("#process", { paddingBottom: "+=56" }); }
       gsap.fromTo(el, { clipPath: "inset(0% 5% 0% 5% round 56px 56px 0px 0px)" }, {
         clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)", ease: "none",
         scrollTrigger: { trigger: el, start: "top 92%", end: "top 30%", scrub: true }
@@ -416,7 +412,7 @@
   /* ---------- small touches ---------- */
   function magnetic() {
     if (!fine) return;
-    qsa(".btn-lg, .header-cta, .ai-actions .btn, .closing-actions .btn").forEach((b) => {
+    qsa(".btn-lg, .header-cta, .closing-actions .btn").forEach((b) => {
       b.classList.add("is-magnetic");
       const x = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3" }), y = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3" });
       b.addEventListener("pointermove", (e) => {
@@ -460,10 +456,10 @@
   marquees();
   about();
   services();
+  rows();
   cards();
   previews();
   process();
-  terminal();
   handoffs();
   magnetic();
   wordmark();
