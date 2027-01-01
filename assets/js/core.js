@@ -581,7 +581,7 @@
     const meta = [v.client || v.category, formatMap.get(v.format).ratio, v.duration].filter(Boolean).join(" · ");
     const ig = isInstagram(v);
     return `<div class="modal-media">
-        <iframe src="${buildEmbed(v)}" title="${escAttr(v.title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <iframe src="${buildEmbed(v)}" title="${escAttr(v.title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ${ig ? 'scrolling="no"' : ""} loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         ${ig ? "" : `<img class="modal-poster" src="${escAttr(v.thumb)}" alt="">`}
       </div>
       ${ig ? "" : `<div class="player-bar">
